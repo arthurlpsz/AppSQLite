@@ -20,21 +20,20 @@ export function conectarBD(){
            
             `);
  
-            const resposta = banco.getFirstSync(
-                'SELECT COUNT(*) as total FROM produtos'
+        const resposta = banco.getFirstSync(
+            'SELECT COUNT(*) as total FROM produtos'
+        );
+
+        if (resposta.total === 0){
+            banco.execSync(
+                `
+                INSERT INTO produtos (nome, preco) VALUES
+                ('Arroz', 25.50),
+                ('Feijão', 8.90),
+                ('Macarrão', 5.30);
+                `
             );
- 
-            if (resposta.total === 0){
-                banco.execSync(
-                    `
-                    INSERT INTO produtos (nome, preco) VALUES
-                    ('Arroz', 25.50),
-                    ('Feijão', 8.90),
-                    ('Macarrão', 5.30);
-                    `
-                );
-            }
-       
+        }
     }
  
     catch(error) {
@@ -84,5 +83,38 @@ export function excluirProduto(id) {
         );
     } catch (error) {
         console.log('Erro ao excluir:', error);
+    }
+}
+
+export function cadastrarUsuario(nome, senha) {
+    try {
+        banco.runSync(
+            'INSERT INTO usuarios (nome, senha) VALUES (?, ?)',
+            [nome, senha]
+        );
+
+        return true;
+    } catch (error) {
+        console.log('Erro ao cadastrar:', error);
+        return false;
+    }
+}
+
+export function loginUsuario(nome, senha) {
+    try {
+        const usuario = banco.getFirstSync(
+            'SELECT * FRON usuarios WHERE noe = ? AND senha = ?',
+            [nome, senha]
+        );
+
+        if (usuario){
+            return true;
+        }
+        else {
+            return false;
+        }
+    } catch (error) {
+        console.log('Erro no login:', error);
+        return false;
     }
 }
